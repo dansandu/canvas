@@ -1,5 +1,7 @@
 #pragma once
 
+#include "dansandu/canvas/library_export.hpp"
+
 #include <cstdint>
 #include <ostream>
 #include <utility>
@@ -923,7 +925,7 @@ enum class NamedColor : uint32_t
     zomp = 0x39A78EFFU
 };
 
-class PRALINE_EXPORT Color
+class DANSANDU_CANVAS_EXPORT Color
 {
 public:
     using enum NamedColor;
