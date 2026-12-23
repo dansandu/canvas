@@ -32,9 +32,10 @@ bool checkBitmap(const Image& actualImage, const std::string& fileName)
 
 }
 
-TEST_CASE("bitmap")
+TEST_CLASS(BitmapTest)
 {
-    SECTION("rgb")
+public:
+    TEST_METHOD(rgb)
     {
         auto image = Image{2, 3};
         image(0, 0) = Color::red;
@@ -47,7 +48,7 @@ TEST_CASE("bitmap")
         REQUIRE(checkBitmap(image, "rgb.bmp"));
     }
 
-    SECTION("chessboard")
+    TEST_METHOD(chessboard)
     {
         const auto numberOfSquares = 4;
         const auto squareSize = 10;
@@ -63,7 +64,7 @@ TEST_CASE("bitmap")
         REQUIRE(checkBitmap(image, "chessboard.bmp"));
     }
 
-    SECTION("flower")
+    TEST_METHOD(flower)
     {
         const auto expected = readBitmapFile("resources/test/dansandu/canvas/expected_flower.bmp");
 
@@ -73,4 +74,4 @@ TEST_CASE("bitmap")
 
         REQUIRE(expected == actual);
     }
-}
+};

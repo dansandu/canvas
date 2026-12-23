@@ -5,9 +5,10 @@
 
 using dansandu::canvas::color::Color;
 
-TEST_CASE("color")
+TEST_CLASS(ColorTest)
 {
-    SECTION("code channels")
+public:
+    TEST_METHOD(code_channels)
     {
         const auto code = 0xF5654321u;
         const auto color = Color{code};
@@ -19,7 +20,7 @@ TEST_CASE("color")
         REQUIRE(color.getCode() == code);
     }
 
-    SECTION("equality")
+    TEST_METHOD(equality)
     {
         const Color red = Color::red;
 
@@ -30,7 +31,7 @@ TEST_CASE("color")
         REQUIRE(red != green);
     }
 
-    SECTION("red channel")
+    TEST_METHOD(red_channel)
     {
         const Color color = Color::red;
 
@@ -40,7 +41,7 @@ TEST_CASE("color")
         REQUIRE(color.getCode() == 0xFF0000FFu);
     }
 
-    SECTION("green channel")
+    TEST_METHOD(green_channel)
     {
         const Color color = Color::green;
 
@@ -51,7 +52,7 @@ TEST_CASE("color")
         REQUIRE(color.getCode() == 0x00FF00FFu);
     }
 
-    SECTION("blue channel")
+    TEST_METHOD(blue_channel)
     {
         const Color color = Color::blue;
 
@@ -62,7 +63,7 @@ TEST_CASE("color")
         REQUIRE(color.getCode() == 0x0000FFFFu);
     }
 
-    SECTION("alpha channel")
+    TEST_METHOD(alpha_channel)
     {
         const Color color = Color::black;
 
@@ -77,14 +78,14 @@ TEST_CASE("color")
         REQUIRE(color.getCode() == 0x000000FFu);
     }
 
-    SECTION("color from code")
+    TEST_METHOD(color_from_code)
     {
         const Color color = Color::magenta;
 
         REQUIRE(color == Color{0xFF00FFFFu});
     }
 
-    SECTION("hash")
+    TEST_METHOD(hash)
     {
         const Color color = Color::rust;
 
@@ -95,10 +96,10 @@ TEST_CASE("color")
         REQUIRE(actualHash == expectedHash);
     }
 
-    SECTION("string")
+    TEST_METHOD(string)
     {
         const Color color = Color::khaki;
 
         REQUIRE(color.toString() == "#C3B091FF");
     }
-}
+};
