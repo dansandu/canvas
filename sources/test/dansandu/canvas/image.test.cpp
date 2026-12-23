@@ -6,9 +6,10 @@
 using dansandu::canvas::color::Color;
 using dansandu::canvas::image::Image;
 
-TEST_CASE("image")
+TEST_CLASS(ImageTest)
 {
-    SECTION("empty")
+public:
+    TEST_METHOD(empty)
     {
         auto image = Image{};
 
@@ -21,7 +22,7 @@ TEST_CASE("image")
         REQUIRE(image.height() == 0);
     }
 
-    SECTION("indexing")
+    TEST_METHOD(indexing)
     {
         auto image = Image{2, 2, {Color::cadet, Color::bronze, Color::coconut, Color::coffee}};
 
@@ -46,7 +47,7 @@ TEST_CASE("image")
         REQUIRE(image(1, 0) == Color::magenta);
     }
 
-    SECTION("clamped indexing")
+    TEST_METHOD(clamped_indexing)
     {
         auto image = Image{2, 2, {Color::cadet, Color::bronze, Color::coconut, Color::coffee}};
 
@@ -69,7 +70,7 @@ TEST_CASE("image")
         REQUIRE(image.clampedIndex(0, -1) == Color::cadet);
     }
 
-    SECTION("byte array")
+    TEST_METHOD(byte_array)
     {
         const auto image = Image{2, 2, {Color::cadet, Color::bronze, Color::coconut, Color::coffee}};
         std::vector<uint8_t> actual{image.bytes(), image.bytes() + image.height() * image.width() * 4};
@@ -78,4 +79,4 @@ TEST_CASE("image")
 
         REQUIRE(actual == expected);
     }
-}
+};

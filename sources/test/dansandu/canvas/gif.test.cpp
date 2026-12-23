@@ -43,85 +43,83 @@ auto toVector(const View& view)
     return std::vector<decltype(*view.begin())>(view.begin(), view.end());
 }
 
+int toInt(const uint8_t value)
+{
+    return static_cast<int>(value);
 }
 
-TEST_CASE("gif")
+}
+
+TEST_CLASS(GifTest)
 {
-    SECTION("lzw")
+public:
+    TEST_METHOD(lzw_small_alphabet)
     {
-        SECTION("example 1")
-        {
-            // +--------+-------+---------+
-            // | Symbol | Code  | Decimal |
-            // +--------+-------+---------+
-            // | A      | 00000 |  0      |
-            // | B      | 00001 |  1      |
-            // | C      | 00010 |  2      |
-            // | D      | 00011 |  3      |
-            // | E      | 00100 |  4      |
-            // | F      | 00101 |  5      |
-            // | G      | 00110 |  6      |
-            // | H      | 00111 |  7      |
-            // | I      | 01000 |  8      |
-            // | J      | 01001 |  9      |
-            // | Clear  | 10000 | 16      |
-            // | End    | 10001 | 17      |
-            // +--------+-------+---------+
+        // +--------+-------+---------+
+        // | Symbol | Code  | Decimal |
+        // +--------+-------+---------+
+        // | A      | 00000 |  0      |
+        // | B      | 00001 |  1      |
+        // | C      | 00010 |  2      |
+        // | D      | 00011 |  3      |
+        // | E      | 00100 |  4      |
+        // | F      | 00101 |  5      |
+        // | G      | 00110 |  6      |
+        // | H      | 00111 |  7      |
+        // | I      | 01000 |  8      |
+        // | J      | 01001 |  9      |
+        // | Clear  | 10000 | 16      |
+        // | End    | 10001 | 17      |
+        // +--------+-------+---------+
 
-            const auto symbols = std::string_view{"AAABEFGAAB"};
+        const auto symbols = std::string_view{"AAABEFGAAB"};
 
-            const auto alphabetSize = 10;
+        const auto alphabetSize = 10;
 
-            // +----------+-------+---------+------------+
-            // | Sequence | Code  | Decimal | Dictionary |
-            // +----------+-------+---------+------------+
-            // | Clear    | 10000 | 16      |     -      |
-            // | A        | 00000 |  0      | 18 : AA    |
-            // | AA       | 10010 | 18      | 19 : AAB   |
-            // | B        | 00001 |  1      | 20 : BE    |
-            // | E        | 00100 |  4      | 21 : EF    |
-            // | F        | 00101 |  5      | 22 : FG    |
-            // | G        | 00110 |  6      | 23 : GA    |
-            // | AAB      | 10011 | 19      |     -      |
-            // | End      | 10001 | 17      |     -      |
-            // +----------+-------+---------+------------+
+        // +----------+-------+---------+------------+
+        // | Sequence | Code  | Decimal | Dictionary |
+        // +----------+-------+---------+------------+
+        // | Clear    | 10000 | 16      |     -      |
+        // | A        | 00000 |  0      | 18 : AA    |
+        // | AA       | 10010 | 18      | 19 : AAB   |
+        // | B        | 00001 |  1      | 20 : BE    |
+        // | E        | 00100 |  4      | 21 : EF    |
+        // | F        | 00101 |  5      | 22 : FG    |
+        // | G        | 00110 |  6      | 23 : GA    |
+        // | AAB      | 10011 | 19      |     -      |
+        // | End      | 10001 | 17      |     -      |
+        // +----------+-------+---------+------------+
 
-            // Output: 000 10000 | 1 10010 00 | 0100 0000 | 10 00101 0 | 10011 001 | 000 10001
+        // Output: 000 10000 | 1 10010 00 | 0100 0000 | 10 00101 0 | 10011 001 | 000 10001
 
-            const auto input =
-                toVector(symbols | std::views::transform([](auto c) { return static_cast<int>(c - 'A'); }));
+        const auto input = toVector(symbols | std::views::transform([](auto c) { return static_cast<int>(c - 'A'); }));
 
-            const auto& [output, minimumCodeSize] = lzw(input, alphabetSize);
+        const auto& [output, minimumCodeSize] = lzw(input, alphabetSize);
 
-            const BytesType expectedOutput = {0b00010000U, 0b11001000U, 0b01000000U,
-                                              0b10001010U, 0b10011001U, 0b00010001U};
-            const auto expectedMinimumCodeSize = 4;
+        const BytesType expectedOutput = {0b00010000U, 0b11001000U, 0b01000000U, 0b10001010U, 0b10011001U, 0b00010001U};
+        const auto expectedMinimumCodeSize = 4;
 
-            REQUIRE(minimumCodeSize == expectedMinimumCodeSize);
+        REQUIRE(minimumCodeSize == expectedMinimumCodeSize);
 
-            REQUIRE(output == expectedOutput);
-        }
-
-        SECTION("example 2")
-        {
-            const auto input =
-                std::vector<int>{{40, 255, 255, 255, 40, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255}};
-            const auto alphabetSize = 256;
-
-            const auto& [output, minimumCodeSize] = lzw(input, alphabetSize);
-
-            const BytesType expectedOutput = {0x00, 0x51, 0xFC, 0x1B, 0x28, 0x70, 0xA0, 0xC1, 0x83, 0x01, 0x01};
-            const auto expectedMinimumCodeSize = 8;
-
-            REQUIRE(output == expectedOutput);
-
-            REQUIRE(minimumCodeSize == expectedMinimumCodeSize);
-        }
+        REQUIRE(output == expectedOutput);
     }
 
-    const auto toInt = [](auto value) { return static_cast<int>(value); };
+    TEST_METHOD(lzw_byte_alphabet)
+    {
+        const auto input = std::vector<int>{{40, 255, 255, 255, 40, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255}};
+        const auto alphabetSize = 256;
 
-    SECTION("small image")
+        const auto& [output, minimumCodeSize] = lzw(input, alphabetSize);
+
+        const BytesType expectedOutput = {0x00, 0x51, 0xFC, 0x1B, 0x28, 0x70, 0xA0, 0xC1, 0x83, 0x01, 0x01};
+        const auto expectedMinimumCodeSize = 8;
+
+        REQUIRE(output == expectedOutput);
+
+        REQUIRE(minimumCodeSize == expectedMinimumCodeSize);
+    }
+
+    TEST_METHOD(small_image)
     {
         // clang-format off
         const auto image = Image{3, 5, {
@@ -144,7 +142,7 @@ TEST_CASE("gif")
         REQUIRE(expected == actual);
     }
 
-    SECTION("small animation")
+    TEST_METHOD(small_animation)
     {
         const auto images = toVector(std::vector<Color>{{Color::red, Color::green, Color::blue}} |
                                      std::views::transform([](const auto color) { return Image{5, 5, color}; }));
@@ -170,7 +168,7 @@ TEST_CASE("gif")
         REQUIRE(expected == actual);
     }
 
-    SECTION("rgb")
+    TEST_METHOD(rgb)
     {
         auto image = Image{2, 3};
         image(0, 0) = Color::red;
@@ -185,7 +183,7 @@ TEST_CASE("gif")
         REQUIRE(checkGifImage(actual, "rgb.gif"));
     }
 
-    SECTION("large image")
+    TEST_METHOD(large_image)
     {
         const auto image = readBitmapFile("resources/test/dansandu/canvas/expected_flower.bmp");
         const auto actual = getGifBinary(image);
@@ -193,7 +191,7 @@ TEST_CASE("gif")
         REQUIRE(checkGifImage(actual, "flower.gif"));
     }
 
-    SECTION("large animation")
+    TEST_METHOD(large_animation)
     {
         const auto images = std::vector<Image>{{readBitmapFile("resources/test/dansandu/canvas/frame0.bmp"),
                                                 readBitmapFile("resources/test/dansandu/canvas/frame1.bmp"),
@@ -213,4 +211,4 @@ TEST_CASE("gif")
 
         REQUIRE(checkGifImage(actual, "animation.gif"));
     }
-}
+};
