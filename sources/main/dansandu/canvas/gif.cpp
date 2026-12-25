@@ -7,6 +7,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <unordered_map>
 #include <vector>
 
 using dansandu::ballotin::binary::pushBitsLeastSignificant;
@@ -43,57 +45,51 @@ std::pair<std::vector<uint8_t>, int> lzw(const std::vector<int>& input, const in
               " bits thus exceeding the maximum of ", maximumCodeSize, " bits");
     }
 
-    auto dictionary = std::vector<std::vector<int>>{};
+    // Every sequence in the dictionary is a previous sequence extended by one symbol. This means that a sequence can be
+    // uniquely identified by the code of its prefix and its last symbol.
+    auto dictionary = std::unordered_map<uint64_t, int>{};
 
-    auto sequence = std::vector<int>{};
-    auto index = 0;
+    const auto getKey = [](const int prefixCode, const int symbol)
+    { return (static_cast<uint64_t>(prefixCode) << 32) | static_cast<uint32_t>(symbol); };
 
     auto output = std::vector<uint8_t>{};
     auto bitsCount = size_t{0};
-    auto code = 0;
     auto codeSize = minimumCodeSize + 1;
 
     pushBitsLeastSignificant(output, bitsCount, clearCode, codeSize);
 
-    while (index < static_cast<int>(input.size()))
+    if (!input.empty())
     {
-        sequence.push_back(input[index]);
+        auto code = input.front();
 
-        if (sequence.size() == 1)
+        for (auto index = size_t{1}; index < input.size(); ++index)
         {
-            code = sequence.back();
-            ++index;
-        }
-        else if (auto entry = std::find(dictionary.cbegin(), dictionary.cend(), sequence); entry != dictionary.end())
-        {
-            code = clearCode + 2 + static_cast<int>(entry - dictionary.cbegin());
-            ++index;
-        }
-        else
-        {
+            const auto symbol = input[index];
+            const auto key = getKey(code, symbol);
+
+            if (const auto entry = dictionary.find(key); entry != dictionary.cend())
+            {
+                code = entry->second;
+                continue;
+            }
+
             pushBitsLeastSignificant(output, bitsCount, code, codeSize);
 
-            if ((1 << codeSize) <= clearCode + 2 + static_cast<int>(dictionary.size()))
-            {
-                if (codeSize < maximumCodeSize)
-                {
-                    dictionary.push_back(std::move(sequence));
-                    ++codeSize;
-                }
-                else
-                {
-                    sequence.clear();
-                }
-            }
-            else
-            {
-                dictionary.push_back(std::move(sequence));
-            }
-        }
-    }
+            const auto newCode = clearCode + 2 + static_cast<int>(dictionary.size());
 
-    if (!sequence.empty())
-    {
+            if (newCode < (1 << codeSize))
+            {
+                dictionary.emplace(key, newCode);
+            }
+            else if (codeSize < maximumCodeSize)
+            {
+                dictionary.emplace(key, newCode);
+                ++codeSize;
+            }
+
+            code = symbol;
+        }
+
         pushBitsLeastSignificant(output, bitsCount, code, codeSize);
     }
 
